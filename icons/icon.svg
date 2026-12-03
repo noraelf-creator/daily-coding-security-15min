@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="15分学習アイコン">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1d4ed8"/>
+      <stop offset="100%" stop-color="#0f296b"/>
+    </linearGradient>
+    <linearGradient id="shield" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.08"/>
+    </linearGradient>
+  </defs>
+  <!-- Rounded square background -->
+  <rect x="0" y="0" width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- Shield emblem positioned safely within maskable zone -->
+  <path d="M256 76 L392 126 V244 C392 332 334 402 256 436 C178 402 120 332 120 244 V126 Z"
+        fill="url(#shield)" stroke="#ffffff" stroke-width="18" stroke-linejoin="round"/>
+  <!-- "15" label -->
+  <text x="256" y="294" text-anchor="middle" fill="#ffffff"
+        font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Segoe UI', sans-serif"
+        font-size="168" font-weight="800" letter-spacing="-6">15</text>
+</svg>
