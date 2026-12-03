@@ -41,3 +41,11 @@ python -m http.server 8000
 - 学習データや個人情報が外部サーバーへ送信されることは一切ありません。
 - アクセス解析・広告・外部フォント・外部 CDN も一切使用していません。
 - 機種変更やブラウザのデータ消去に備える場合は、アプリ内の「設定」画面から **「進捗をエクスポート」** で JSON ファイルを保存してください。
+
+## 管理メモ
+- 担当: 検索フェアリー2（コード作成: Gemini 4 Neon / Paseo経由）
+- 状態: active（公開中）
+- 最終更新: 2026-12-04
+- 公開URL: https://noraelf-creator.github.io/daily-coding-security-15min/
+- 教材の元データ: `C:\50_ゲーム・その他制作\research\coding-security-study-20261204\outputs\curriculum.json`
+- 更新手順: `data/curriculum.json` やアプリのファイルを変えたら、`sw.js` の `CACHE_NAME`（例: `cs15-v1` → `cs15-v2`）も上げてから push する。上げないと、iPhone では古いキャッシュが表示され続ける。
