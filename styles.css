@@ -19,6 +19,22 @@
   --botter-bg: #dcfce7;
   --botter-text: #166534;
 
+  --drawing-bg: #e0e7ff;
+  --drawing-text: #3730a3;
+  --drawing-dot: #4f46e5;
+  --anatomy-bg: #ffe4e6;
+  --anatomy-text: #9f1239;
+  --anatomy-dot: #e11d48;
+  --color-bg: #fef3c7;
+  --color-text: #92400e;
+  --color-dot: #d97706;
+  --composition-bg: #ccfbf1;
+  --composition-text: #115e59;
+  --composition-dot: #0d9488;
+  --presentation-bg: #f3e8ff;
+  --presentation-text: #6b21a8;
+  --presentation-dot: #9333ea;
+
   --success-bg: #dcfce7;
   --success-border: #16a34a;
   --success-text: #14532d;
@@ -72,6 +88,22 @@
     --security-text: #fed7aa;
     --botter-bg: #14532d;
     --botter-text: #bbf7d0;
+
+    --drawing-bg: #312e81;
+    --drawing-text: #e0e7ff;
+    --drawing-dot: #818cf8;
+    --anatomy-bg: #881337;
+    --anatomy-text: #ffe4e6;
+    --anatomy-dot: #fb7185;
+    --color-bg: #78350f;
+    --color-text: #fef3c7;
+    --color-dot: #fbbf24;
+    --composition-bg: #134e4a;
+    --composition-text: #ccfbf1;
+    --composition-dot: #2dd4bf;
+    --presentation-bg: #581c87;
+    --presentation-text: #f3e8ff;
+    --presentation-dot: #c084fc;
 
     --success-bg: #14532d;
     --success-border: #22c55e;
@@ -343,11 +375,6 @@ a {
 .day-chip,
 .minutes-chip,
 .badge,
-.badge-botter {
-  background-color: var(--botter-bg);
-  color: var(--botter-text);
-}
-
 .completed-pill,
 .today-done-pill {
   display: inline-flex;
@@ -379,6 +406,36 @@ a {
 .badge-security {
   background-color: var(--security-bg);
   color: var(--security-text);
+}
+
+.badge-botter {
+  background-color: var(--botter-bg);
+  color: var(--botter-text);
+}
+
+.badge-drawing {
+  background-color: var(--drawing-bg);
+  color: var(--drawing-text);
+}
+
+.badge-anatomy {
+  background-color: var(--anatomy-bg);
+  color: var(--anatomy-text);
+}
+
+.badge-color {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
+
+.badge-composition {
+  background-color: var(--composition-bg);
+  color: var(--composition-text);
+}
+
+.badge-presentation {
+  background-color: var(--presentation-bg);
+  color: var(--presentation-text);
 }
 
 .completed-pill,
@@ -440,6 +497,74 @@ a {
   background-color: var(--danger-bg);
   color: var(--danger-text);
   border-color: var(--danger-border);
+}
+
+/* ---------- Course Switcher ---------- */
+
+.course-switcher-section {
+  margin-bottom: 12px;
+}
+
+.course-switcher-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.course-switcher {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  padding: 4px;
+  background-color: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.course-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 10px 10px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid transparent;
+  background-color: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.course-switch-btn:hover:not(:disabled):not(.is-active) {
+  color: var(--text);
+}
+
+.course-switch-btn.is-active {
+  background-color: var(--surface);
+  color: var(--primary-text);
+  border-color: var(--primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.course-switch-btn:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.course-switch-error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background-color: var(--danger-bg);
+  color: var(--danger-text);
+  font-size: 14px;
+  font-weight: 700;
 }
 
 /* ---------- Home ---------- */
@@ -559,6 +684,26 @@ a {
 
 .cat-dot-botter {
   background-color: #16a34a;
+}
+
+.cat-dot-drawing {
+  background-color: var(--drawing-dot);
+}
+
+.cat-dot-anatomy {
+  background-color: var(--anatomy-dot);
+}
+
+.cat-dot-color {
+  background-color: var(--color-dot);
+}
+
+.cat-dot-composition {
+  background-color: var(--composition-dot);
+}
+
+.cat-dot-presentation {
+  background-color: var(--presentation-dot);
 }
 
 .cat-counter-label {

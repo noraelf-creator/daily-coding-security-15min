@@ -1,14 +1,68 @@
 import { renderMarkdown, sanitizeUrl } from './md.js';
 
 const APP_VERSION = '1.0.0';
-const STORAGE_KEY = 'cs15.progress.v1';
-const DATA_URL = './data/curriculum.json';
+export const ACTIVE_COURSE_KEY = 'study15.activeCourse';
+const DEFAULT_COURSE_ID = 'cs15';
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const ANSWER_KEY_RE = /^(\d+)-(\d+)$/;
 
+export const COURSES = {
+  cs15: {
+    dataUrl: './data/curriculum.json',
+    storageKey: 'cs15.progress.v1',
+    label: 'コーディング＆セキュリティ',
+  },
+  art15: {
+    dataUrl: './data/art-curriculum.json',
+    storageKey: 'art15.progress.v1',
+    label: '絵の理論（色彩・構図・解剖学）',
+  },
+};
+
+const KNOWN_CATEGORIES = [
+  'coding',
+  'security',
+  'botter',
+  'drawing',
+  'anatomy',
+  'color',
+  'composition',
+  'presentation',
+];
+
+let activeCourseId = DEFAULT_COURSE_ID;
 let curriculum = null;
 let progress = createEmptyProgress();
 let currentListFilter = 'all';
+let isSwitchingCourse = false;
+let courseLoadSeq = 0;
+
+export function isValidCourseId(courseId) {
+  return typeof courseId === 'string' && Object.prototype.hasOwnProperty.call(COURSES, courseId);
+}
+
+export function getCourseConfig(courseId = activeCourseId) {
+  return isValidCourseId(courseId) ? COURSES[courseId] : COURSES[DEFAULT_COURSE_ID];
+}
+
+export function getSavedCourseId(storage = typeof window !== 'undefined' ? window.localStorage : null) {
+  try {
+    const saved = storage ? storage.getItem(ACTIVE_COURSE_KEY) : null;
+    return isValidCourseId(saved) ? saved : DEFAULT_COURSE_ID;
+  } catch {
+    return DEFAULT_COURSE_ID;
+  }
+}
+
+export function saveActiveCourseId(courseId, storage = typeof window !== 'undefined' ? window.localStorage : null) {
+  if (!isValidCourseId(courseId)) return false;
+  try {
+    if (storage) storage.setItem(ACTIVE_COURSE_KEY, courseId);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 // ---------- Date & Progress Utilities ----------
 
@@ -121,27 +175,34 @@ export function validateProgress(raw, data) {
   };
 }
 
-function loadProgress(data) {
+export function loadProgress(courseId, data, storage = typeof window !== 'undefined' ? window.localStorage : null) {
+  if (!isValidCourseId(courseId)) {
+    throw new Error(`Unknown courseId: ${String(courseId)}`);
+  }
+  const { storageKey } = COURSES[courseId];
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = storage ? storage.getItem(storageKey) : null;
     if (!raw) return createEmptyProgress();
     const parsed = JSON.parse(raw);
     const result = validateProgress(parsed, data);
     if (!result.ok) {
-      saveProgress(createEmptyProgress());
-      return createEmptyProgress();
+      const empty = createEmptyProgress();
+      saveProgress(courseId, empty, storage);
+      return empty;
     }
     return result.data;
   } catch {
     const empty = createEmptyProgress();
-    saveProgress(empty);
+    saveProgress(courseId, empty, storage);
     return empty;
   }
 }
 
-function saveProgress(nextProgress) {
+export function saveProgress(courseId, nextProgress, storage = typeof window !== 'undefined' ? window.localStorage : null) {
+  if (!isValidCourseId(courseId)) return false;
+  const { storageKey } = COURSES[courseId];
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextProgress));
+    if (storage) storage.setItem(storageKey, JSON.stringify(nextProgress));
     return true;
   } catch {
     return false;
@@ -234,9 +295,64 @@ function el(tag, attrs = null, ...children) {
 
 function createCategoryBadge(categoryKey) {
   const label = (curriculum && curriculum.categories && curriculum.categories[categoryKey]) || categoryKey;
-  const known = ['coding', 'security', 'botter'];
-  const cls = known.includes(categoryKey) ? `badge badge-${categoryKey}` : 'badge badge-coding';
+  const cls = KNOWN_CATEGORIES.includes(categoryKey) ? `badge badge-${categoryKey}` : 'badge badge-coding';
   return el('span', { className: cls, text: label });
+}
+
+function updateHeaderUI() {
+  const course = getCourseConfig();
+  const titleEl = document.querySelector('.brand-title');
+  if (titleEl) {
+    titleEl.textContent = course.label;
+  }
+}
+
+function createCourseSwitcher() {
+  const wrap = el('div', { className: 'course-switcher-block' });
+  const group = el('div', {
+    className: 'course-switcher',
+    role: 'group',
+    'aria-label': '講座を選択',
+  });
+  const errorMsg = el('p', {
+    className: 'course-switch-error',
+    role: 'alert',
+    hidden: true,
+  });
+
+  const buttons = [];
+  for (const [courseId, info] of Object.entries(COURSES)) {
+    const isActive = courseId === activeCourseId;
+    const btn = el('button', {
+      type: 'button',
+      className: isActive ? 'course-switch-btn is-active' : 'course-switch-btn',
+      'aria-pressed': isActive ? 'true' : 'false',
+      disabled: isSwitchingCourse,
+      text: info.label,
+      onClick: async () => {
+        if (courseId === activeCourseId || isSwitchingCourse) return;
+        errorMsg.hidden = true;
+        buttons.forEach((b) => {
+          b.disabled = true;
+        });
+        try {
+          await switchCourse(courseId);
+        } catch {
+          errorMsg.textContent = '講座データを読み込めませんでした。通信状況を確認して再度お試しください。';
+          errorMsg.hidden = false;
+          buttons.forEach((b) => {
+            b.disabled = false;
+          });
+        }
+      },
+    });
+    buttons.push(btn);
+    group.appendChild(btn);
+  }
+
+  wrap.appendChild(group);
+  wrap.appendChild(errorMsg);
+  return wrap;
 }
 
 function updateNavUI(activeRoute) {
@@ -266,7 +382,8 @@ function updateNavUI(activeRoute) {
 // ---------- Views ----------
 
 function renderHome(container) {
-  document.title = 'ホーム | 15分で学ぶ コーディング・セキュリティ・bot';
+  const course = getCourseConfig();
+  document.title = `ホーム | ${course.label}`;
   updateNavUI('home');
 
   const totalLessons = curriculum.days.length;
@@ -277,6 +394,15 @@ function renderHome(container) {
   const catStats = getCategoryStats(curriculum, progress);
 
   const frag = document.createDocumentFragment();
+
+  // Course switcher
+  frag.appendChild(
+    el(
+      'section',
+      { className: 'course-switcher-section', 'aria-label': '講座の切り替え' },
+      createCourseSwitcher()
+    )
+  );
 
   // Streak strip
   const streakCard = el(
@@ -335,34 +461,36 @@ function renderHome(container) {
     frag.appendChild(congrats);
   }
 
-  // botter講座カード: 今日のレッスンがbotter以外のときも、botter講座の次の回へ入れる
-  const botterNext = curriculum.days.find((d) => d.category === 'botter' && !progress.completed[String(d.day)]);
-  const botterTotal = curriculum.days.filter((d) => d.category === 'botter').length;
-  if (botterNext && nextLesson && nextLesson.category !== 'botter') {
-    const botterDone = botterTotal - curriculum.days.filter((d) => d.category === 'botter' && !progress.completed[String(d.day)]).length;
-    frag.appendChild(
-      el(
-        'section',
-        { className: 'card' },
-        el('p', { className: 'section-eyebrow', text: 'botter講座（トレードbot）' }),
+  // botter講座カード: cs15講座かつ今日のレッスンがbotter以外のとき、botter講座の次の回へ入れる
+  if (activeCourseId === 'cs15') {
+    const botterNext = curriculum.days.find((d) => d.category === 'botter' && !progress.completed[String(d.day)]);
+    const botterTotal = curriculum.days.filter((d) => d.category === 'botter').length;
+    if (botterNext && nextLesson && nextLesson.category !== 'botter') {
+      const botterDone = botterTotal - curriculum.days.filter((d) => d.category === 'botter' && !progress.completed[String(d.day)]).length;
+      frag.appendChild(
         el(
-          'div',
-          { className: 'meta-row' },
-          el('span', { className: 'day-chip', text: `Day ${botterNext.day}` }),
-          createCategoryBadge(botterNext.category),
-          el('span', { className: 'minutes-chip', text: `${botterDone} / ${botterTotal} 完了` })
-        ),
-        el('h2', { className: 'card-title', text: botterNext.title }),
-        el('p', { className: 'hero-goal', text: botterNext.goal }),
-        el('a', { href: `#/day/${botterNext.day}`, className: 'btn btn-primary btn-block', text: 'botter講座を進める' })
-      )
-    );
+          'section',
+          { className: 'card' },
+          el('p', { className: 'section-eyebrow', text: 'botter講座（トレードbot）' }),
+          el(
+            'div',
+            { className: 'meta-row' },
+            el('span', { className: 'day-chip', text: `Day ${botterNext.day}` }),
+            createCategoryBadge(botterNext.category),
+            el('span', { className: 'minutes-chip', text: `${botterDone} / ${botterTotal} 完了` })
+          ),
+          el('h2', { className: 'card-title', text: botterNext.title }),
+          el('p', { className: 'hero-goal', text: botterNext.goal }),
+          el('a', { href: `#/day/${botterNext.day}`, className: 'btn btn-primary btn-block', text: 'botter講座を進める' })
+        )
+      );
+    }
   }
 
   // Progress card
   const catGrid = el('div', { className: 'cat-counters' });
   for (const stat of catStats) {
-    const dotCls = ['coding', 'security', 'botter'].includes(stat.key) ? `cat-dot cat-dot-${stat.key}` : 'cat-dot cat-dot-coding';
+    const dotCls = KNOWN_CATEGORIES.includes(stat.key) ? `cat-dot cat-dot-${stat.key}` : 'cat-dot cat-dot-coding';
     catGrid.appendChild(
       el(
         'div',
@@ -425,9 +553,11 @@ function renderHome(container) {
 }
 
 function renderLesson(container, dayNum) {
+  const courseId = activeCourseId;
+  const course = getCourseConfig(courseId);
   const day = curriculum.days.find((d) => d.day === dayNum);
   if (!day) {
-    document.title = 'レッスンが見つかりません | 15分学習';
+    document.title = `レッスンが見つかりません | ${course.label}`;
     updateNavUI('');
     container.replaceChildren(
       el(
@@ -441,7 +571,7 @@ function renderLesson(container, dayNum) {
     return;
   }
 
-  document.title = `Day ${day.day}: ${day.title} | 15分学習`;
+  document.title = `Day ${day.day}: ${day.title} | ${course.label}`;
   updateNavUI('');
 
   const totalLessons = curriculum.days.length;
@@ -518,11 +648,15 @@ function renderLesson(container, dayNum) {
       stepsList
     );
     if (day.task.safety_note) {
+      const noteLabel =
+        typeof curriculum.task_note_label === 'string' && curriculum.task_note_label.trim()
+          ? curriculum.task_note_label
+          : '⚠️ 安全メモ';
       taskCard.appendChild(
         el(
           'div',
           { className: 'safety-note', role: 'note' },
-          el('p', { className: 'safety-note-title', text: '⚠️ 安全メモ' }),
+          el('p', { className: 'safety-note-title', text: noteLabel }),
           el('p', { text: day.task.safety_note })
         )
       );
@@ -548,13 +682,14 @@ function renderLesson(container, dayNum) {
   const nextDayObj = curriculum.days.find((d) => d.day === day.day + 1);
 
   const handleCompleteLesson = () => {
+    if (courseId !== activeCourseId) return;
     const today = getLocalDateString();
     progress.completed[String(day.day)] = today;
     if (!progress.studyDays.includes(today)) {
       progress.studyDays.push(today);
       progress.studyDays.sort();
     }
-    saveProgress(progress);
+    saveProgress(courseId, progress);
     updateNavUI('');
 
     completedBadge.textContent = `✓ 完了済み（${today}）`;
@@ -596,7 +731,7 @@ function renderLesson(container, dayNum) {
           type: 'button',
           className: 'choice-btn',
           onClick: () => {
-            if (quizResults.has(qIndex)) return;
+            if (courseId !== activeCourseId || quizResults.has(qIndex)) return;
             const isCorrect = cIndex === q.answer;
             quizResults.set(qIndex, isCorrect);
 
@@ -625,7 +760,7 @@ function renderLesson(container, dayNum) {
               correct: isCorrect,
               at: getLocalDateString(),
             };
-            saveProgress(progress);
+            saveProgress(courseId, progress);
             updateNavUI('');
 
             // When all questions are answered, show score and complete button
@@ -719,7 +854,9 @@ function countCorrect(resultMap) {
 }
 
 function renderReview(container) {
-  document.title = '間違えた問題の復習 | 15分学習';
+  const courseId = activeCourseId;
+  const course = getCourseConfig(courseId);
+  document.title = `間違えた問題の復習 | ${course.label}`;
   updateNavUI('review');
 
   const items = getWrongReviewItems(curriculum, progress);
@@ -810,7 +947,7 @@ function renderReview(container) {
             type: 'button',
             className: 'choice-btn',
             onClick: () => {
-              if (answered) return;
+              if (courseId !== activeCourseId || answered) return;
               answered = true;
               const isCorrect = cIndex === q.answer;
 
@@ -828,7 +965,7 @@ function renderReview(container) {
                 correct: isCorrect,
                 at: getLocalDateString(),
               };
-              saveProgress(progress);
+              saveProgress(courseId, progress);
               updateNavUI('review');
 
               const remaining = getWrongReviewItems(curriculum, progress).length;
@@ -876,10 +1013,14 @@ function renderReview(container) {
 }
 
 function renderList(container) {
-  document.title = 'レッスン一覧 | 15分学習';
+  const course = getCourseConfig();
+  document.title = `レッスン一覧 | ${course.label}`;
   updateNavUI('list');
 
   const catStats = getCategoryStats(curriculum, progress);
+  if (currentListFilter !== 'all' && !catStats.some((s) => s.key === currentListFilter)) {
+    currentListFilter = 'all';
+  }
   const totalLessons = curriculum.days.length;
   const completedCount = curriculum.days.filter((d) => Boolean(progress.completed[String(d.day)])).length;
 
@@ -966,13 +1107,16 @@ function renderList(container) {
 }
 
 function renderSettings(container) {
-  document.title = '設定 | 15分学習';
+  const courseId = activeCourseId;
+  const course = getCourseConfig(courseId);
+  const currentCurriculum = curriculum;
+  document.title = `設定 | ${course.label}`;
   updateNavUI('settings');
 
-  const totalLessons = curriculum.days.length;
-  const completedCount = curriculum.days.filter((d) => Boolean(progress.completed[String(d.day)])).length;
+  const totalLessons = currentCurriculum.days.length;
+  const completedCount = currentCurriculum.days.filter((d) => Boolean(progress.completed[String(d.day)])).length;
   const answeredCount = Object.keys(progress.answers).length;
-  const reviewCount = getWrongReviewItems(curriculum, progress).length;
+  const reviewCount = getWrongReviewItems(currentCurriculum, progress).length;
   const { streak } = calculateStreak(progress);
 
   const frag = document.createDocumentFragment();
@@ -981,7 +1125,21 @@ function renderSettings(container) {
       'header',
       { className: 'page-header' },
       el('h1', { className: 'page-title', text: '設定' }),
-      el('p', { className: 'page-subtitle', text: '学習データの確認・バックアップ・リセットができます。' })
+      el('p', { className: 'page-subtitle', text: '講座の切り替え・学習データの確認・バックアップ・リセットができます。' })
+    )
+  );
+
+  // Course switcher card
+  frag.appendChild(
+    el(
+      'section',
+      { className: 'card' },
+      el('h2', { className: 'section-heading', text: '講座の切り替え' }),
+      el('p', {
+        className: 'settings-note',
+        text: '進捗は講座ごとに別々に保存されます。切り替えると選択した講座のホーム画面へ移動します。',
+      }),
+      createCourseSwitcher()
     )
   );
 
@@ -989,6 +1147,8 @@ function renderSettings(container) {
   const summaryList = el(
     'dl',
     { className: 'stats-dl' },
+    el('dt', { text: '表示中の講座' }),
+    el('dd', { text: course.label }),
     el('dt', { text: '完了したレッスン' }),
     el('dd', { text: `${completedCount} / ${totalLessons}` }),
     el('dt', { text: '現在の連続記録' }),
@@ -1018,18 +1178,19 @@ function renderSettings(container) {
 
   // Export handler
   const handleExport = () => {
+    if (courseId !== activeCourseId) return;
     try {
       const json = JSON.stringify(progress, null, 2);
       const blob = new Blob([json], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `cs15-progress-${getLocalDateString()}.json`;
+      a.download = `${courseId}-progress-${getLocalDateString()}.json`;
       document.body.appendChild(a);
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showStatus('進捗データをJSONファイルとして書き出しました。');
+      showStatus(`「${course.label}」の進捗データをJSONファイルとして書き出しました。`);
     } catch {
       showStatus('エクスポートに失敗しました。', true);
     }
@@ -1047,18 +1208,19 @@ function renderSettings(container) {
       if (!file) return;
       try {
         const text = await file.text();
+        if (courseId !== activeCourseId) return;
         const parsed = JSON.parse(text);
-        const result = validateProgress(parsed, curriculum);
+        const result = validateProgress(parsed, currentCurriculum);
         if (!result.ok) {
           showStatus(`インポートできませんでした：${result.error}`, true);
           return;
         }
         progress = result.data;
-        saveProgress(progress);
+        saveProgress(courseId, progress);
         renderSettings(container);
         const refreshedMsg = container.querySelector('.settings-feedback');
         if (refreshedMsg) {
-          refreshedMsg.textContent = '進捗データをインポートしました。';
+          refreshedMsg.textContent = `「${course.label}」の進捗データをインポートしました。`;
           refreshedMsg.className = 'settings-feedback is-ok';
           refreshedMsg.hidden = false;
         }
@@ -1070,14 +1232,17 @@ function renderSettings(container) {
 
   // Reset handler
   const handleReset = () => {
-    const ok = window.confirm('保存されている進捗（完了記録・クイズ結果・連続日数）をすべてリセットしますか？この操作は元に戻せません。');
+    if (courseId !== activeCourseId) return;
+    const ok = window.confirm(
+      `「${course.label}」の保存されている進捗（完了記録・クイズ結果・連続日数）をすべてリセットしますか？この操作は元に戻せません。`
+    );
     if (!ok) return;
     progress = createEmptyProgress();
-    saveProgress(progress);
+    saveProgress(courseId, progress);
     renderSettings(container);
     const refreshedMsg = container.querySelector('.settings-feedback');
     if (refreshedMsg) {
-      refreshedMsg.textContent = '進捗データをリセットしました。';
+      refreshedMsg.textContent = `「${course.label}」の進捗データをリセットしました。`;
       refreshedMsg.className = 'settings-feedback is-ok';
       refreshedMsg.hidden = false;
     }
@@ -1090,7 +1255,7 @@ function renderSettings(container) {
       el('h2', { className: 'section-heading', text: 'データの管理' }),
       el('p', {
         className: 'settings-note',
-        text: 'すべての学習記録はこのブラウザの localStorage のみに保存されます。外部サーバーへの送信はありません。',
+        text: `表示中の講座（${course.label}）の学習記録のみを対象とします。すべての記録はこのブラウザの localStorage のみに保存され、外部サーバーへの送信はありません。`,
       }),
       el(
         'div',
@@ -1247,20 +1412,57 @@ function registerServiceWorker() {
     });
 }
 
-async function initApp() {
-  const main = document.getElementById('main');
-  if (!main) return;
+export async function loadCourse(courseId, { persistSelection = false, navigateHome = false } = {}) {
+  const targetId = isValidCourseId(courseId) ? courseId : DEFAULT_COURSE_ID;
+  const course = COURSES[targetId];
+  const seq = ++courseLoadSeq;
+  isSwitchingCourse = true;
 
   try {
-    const res = await fetch(DATA_URL);
+    const res = await fetch(course.dataUrl);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     if (!data || !Array.isArray(data.days)) {
       throw new Error('Invalid curriculum format');
     }
+    if (seq !== courseLoadSeq) return false;
+
+    const nextProgress = loadProgress(targetId, data);
+    activeCourseId = targetId;
     curriculum = data;
-    progress = loadProgress(curriculum);
+    progress = nextProgress;
+    currentListFilter = 'all';
+    isSwitchingCourse = false;
+
+    if (persistSelection) {
+      saveActiveCourseId(targetId);
+    }
+
+    updateHeaderUI();
+
+    if (navigateHome && window.location.hash !== '#/') {
+      window.location.hash = '#/';
+    }
     renderRoute();
+    return true;
+  } finally {
+    if (seq === courseLoadSeq) {
+      isSwitchingCourse = false;
+    }
+  }
+}
+
+export async function switchCourse(courseId) {
+  return loadCourse(courseId, { persistSelection: true, navigateHome: true });
+}
+
+export async function initApp() {
+  const main = document.getElementById('main');
+  if (!main) return;
+
+  const initialCourseId = getSavedCourseId();
+  try {
+    await loadCourse(initialCourseId, { persistSelection: false, navigateHome: false });
   } catch {
     renderLoadError(main);
   }
