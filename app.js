@@ -1223,9 +1223,28 @@ function registerServiceWorker() {
   if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
     return;
   }
-  navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {
-    // Ignore SW registration failure so the app still runs cleanly
+
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (reloading) return;
+    reloading = true;
+    window.location.reload();
   });
+
+  navigator.serviceWorker
+    .register('./sw.js', { scope: './', updateViaCache: 'none' })
+    .then((reg) => {
+      const checkUpdate = () => {
+        reg.update().catch(() => {});
+      };
+      checkUpdate();
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') checkUpdate();
+      });
+    })
+    .catch(() => {
+      // Ignore SW registration failure so the app still runs cleanly
+    });
 }
 
 async function initApp() {

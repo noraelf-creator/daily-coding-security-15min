@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cs15-v2';
+const CACHE_NAME = 'cs15-v3';
 
 const CORE_ASSETS = [
   './',
@@ -19,6 +19,54 @@ const OPTIONAL_ICON_ASSETS = [
   './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png',
 ];
+
+function isIconRequest(url) {
+  const path = url.pathname;
+  return path.includes('/icons/') || path.endsWith('/icon.svg');
+}
+
+async function networkFirst(request) {
+  try {
+    const response = await fetch(request);
+    if (response && response.ok && response.type === 'basic') {
+      const copy = response.clone();
+      caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+    }
+    return response;
+  } catch {
+    const cached = await caches.match(request);
+    if (cached) return cached;
+    if (request.mode === 'navigate') {
+      const fallback = await caches.match('./index.html');
+      if (fallback) return fallback;
+    }
+    return new Response('オフラインのため読み込めませんでした。', {
+      status: 503,
+      statusText: 'Service Unavailable',
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+    });
+  }
+}
+
+async function cacheFirst(request) {
+  const cached = await caches.match(request);
+  if (cached) return cached;
+
+  try {
+    const response = await fetch(request);
+    if (response && response.ok && response.type === 'basic') {
+      const copy = response.clone();
+      caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+    }
+    return response;
+  } catch {
+    return new Response('オフラインのため読み込めませんでした。', {
+      status: 503,
+      statusText: 'Service Unavailable',
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+    });
+  }
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -50,28 +98,10 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) return cached;
+  if (isIconRequest(url)) {
+    event.respondWith(cacheFirst(request));
+    return;
+  }
 
-      return fetch(request)
-        .then((response) => {
-          if (response && response.ok && response.type === 'basic') {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          }
-          return response;
-        })
-        .catch(() => {
-          if (request.mode === 'navigate') {
-            return caches.match('./index.html');
-          }
-          return new Response('オフラインのため読み込めませんでした。', {
-            status: 503,
-            statusText: 'Service Unavailable',
-            headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-          });
-        });
-    })
-  );
+  event.respondWith(networkFirst(request));
 });
