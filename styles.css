@@ -16,6 +16,8 @@
   --coding-text: #1e40af;
   --security-bg: #ffedd5;
   --security-text: #9a3412;
+  --botter-bg: #dcfce7;
+  --botter-text: #166534;
 
   --success-bg: #dcfce7;
   --success-border: #16a34a;
@@ -68,6 +70,8 @@
     --coding-text: #bfdbfe;
     --security-bg: #7c2d12;
     --security-text: #fed7aa;
+    --botter-bg: #14532d;
+    --botter-text: #bbf7d0;
 
     --success-bg: #14532d;
     --success-border: #22c55e;
@@ -339,6 +343,11 @@ a {
 .day-chip,
 .minutes-chip,
 .badge,
+.badge-botter {
+  background-color: var(--botter-bg);
+  color: var(--botter-text);
+}
+
 .completed-pill,
 .today-done-pill {
   display: inline-flex;
@@ -546,6 +555,10 @@ a {
 
 .cat-dot-security {
   background-color: #ea580c;
+}
+
+.cat-dot-botter {
+  background-color: #16a34a;
 }
 
 .cat-counter-label {

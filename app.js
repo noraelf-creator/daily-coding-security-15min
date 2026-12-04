@@ -234,7 +234,8 @@ function el(tag, attrs = null, ...children) {
 
 function createCategoryBadge(categoryKey) {
   const label = (curriculum && curriculum.categories && curriculum.categories[categoryKey]) || categoryKey;
-  const cls = categoryKey === 'security' ? 'badge badge-security' : 'badge badge-coding';
+  const known = ['coding', 'security', 'botter'];
+  const cls = known.includes(categoryKey) ? `badge badge-${categoryKey}` : 'badge badge-coding';
   return el('span', { className: cls, text: label });
 }
 
@@ -265,7 +266,7 @@ function updateNavUI(activeRoute) {
 // ---------- Views ----------
 
 function renderHome(container) {
-  document.title = 'ホーム | 15分で学ぶ コーディング＆セキュリティ';
+  document.title = 'ホーム | 15分で学ぶ コーディング・セキュリティ・bot';
   updateNavUI('home');
 
   const totalLessons = curriculum.days.length;
@@ -320,7 +321,7 @@ function renderHome(container) {
       'section',
       { className: 'card hero-card hero-complete' },
       el('p', { className: 'section-eyebrow', text: '全レッスン完了' }),
-      el('h1', { className: 'hero-title', text: 'おめでとうございます！全50レッスンを完走しました' }),
+      el('h1', { className: 'hero-title', text: `おめでとうございます！全${totalLessons}レッスンを完走しました` }),
       el('p', {
         className: 'hero-goal',
         text: 'いつでも好きなレッスンを開き直して復習できます。間違えた問題があれば復習ページも活用してください。',
@@ -334,10 +335,34 @@ function renderHome(container) {
     frag.appendChild(congrats);
   }
 
+  // botter講座カード: 今日のレッスンがbotter以外のときも、botter講座の次の回へ入れる
+  const botterNext = curriculum.days.find((d) => d.category === 'botter' && !progress.completed[String(d.day)]);
+  const botterTotal = curriculum.days.filter((d) => d.category === 'botter').length;
+  if (botterNext && nextLesson && nextLesson.category !== 'botter') {
+    const botterDone = botterTotal - curriculum.days.filter((d) => d.category === 'botter' && !progress.completed[String(d.day)]).length;
+    frag.appendChild(
+      el(
+        'section',
+        { className: 'card' },
+        el('p', { className: 'section-eyebrow', text: 'botter講座（トレードbot）' }),
+        el(
+          'div',
+          { className: 'meta-row' },
+          el('span', { className: 'day-chip', text: `Day ${botterNext.day}` }),
+          createCategoryBadge(botterNext.category),
+          el('span', { className: 'minutes-chip', text: `${botterDone} / ${botterTotal} 完了` })
+        ),
+        el('h2', { className: 'card-title', text: botterNext.title }),
+        el('p', { className: 'hero-goal', text: botterNext.goal }),
+        el('a', { href: `#/day/${botterNext.day}`, className: 'btn btn-primary btn-block', text: 'botter講座を進める' })
+      )
+    );
+  }
+
   // Progress card
   const catGrid = el('div', { className: 'cat-counters' });
   for (const stat of catStats) {
-    const dotCls = stat.key === 'security' ? 'cat-dot cat-dot-security' : 'cat-dot cat-dot-coding';
+    const dotCls = ['coding', 'security', 'botter'].includes(stat.key) ? `cat-dot cat-dot-${stat.key}` : 'cat-dot cat-dot-coding';
     catGrid.appendChild(
       el(
         'div',
