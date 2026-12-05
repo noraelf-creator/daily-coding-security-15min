@@ -23,6 +23,8 @@ const KNOWN_CATEGORIES = [
   'coding',
   'security',
   'botter',
+  'botternow',
+  'fx',
   'drawing',
   'anatomy',
   'color',
