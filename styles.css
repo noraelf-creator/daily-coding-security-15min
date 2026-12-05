@@ -18,6 +18,10 @@
   --security-text: #9a3412;
   --botter-bg: #dcfce7;
   --botter-text: #166534;
+  --botternow-bg: #ccfbf1;
+  --botternow-text: #115e59;
+  --fx-bg: #fef3c7;
+  --fx-text: #92400e;
 
   --drawing-bg: #e0e7ff;
   --drawing-text: #3730a3;
@@ -88,6 +92,10 @@
     --security-text: #fed7aa;
     --botter-bg: #14532d;
     --botter-text: #bbf7d0;
+    --botternow-bg: #134e4a;
+    --botternow-text: #99f6e4;
+    --fx-bg: #78350f;
+    --fx-text: #fde68a;
 
     --drawing-bg: #312e81;
     --drawing-text: #e0e7ff;
@@ -413,6 +421,16 @@ a {
   color: var(--botter-text);
 }
 
+.badge-botternow {
+  background-color: var(--botternow-bg);
+  color: var(--botternow-text);
+}
+
+.badge-fx {
+  background-color: var(--fx-bg);
+  color: var(--fx-text);
+}
+
 .badge-drawing {
   background-color: var(--drawing-bg);
   color: var(--drawing-text);
@@ -684,6 +702,14 @@ a {
 
 .cat-dot-botter {
   background-color: #16a34a;
+}
+
+.cat-dot-botternow {
+  background-color: #0d9488;
+}
+
+.cat-dot-fx {
+  background-color: #d97706;
 }
 
 .cat-dot-drawing {
