@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cs15-v5';
+const CACHE_NAME = 'cs15-v6';
 
 const CORE_ASSETS = [
   './',

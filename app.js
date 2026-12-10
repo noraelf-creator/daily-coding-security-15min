@@ -10,7 +10,7 @@ export const COURSES = {
   cs15: {
     dataUrl: './data/curriculum.json',
     storageKey: 'cs15.progress.v1',
-    label: 'コーディング＆セキュリティ',
+    label: 'コーディング＆セキュリティ＆AI',
   },
   art15: {
     dataUrl: './data/art-curriculum.json',
@@ -25,6 +25,7 @@ const KNOWN_CATEGORIES = [
   'botter',
   'botternow',
   'fx',
+  'ai',
   'drawing',
   'anatomy',
   'color',
@@ -463,29 +464,35 @@ function renderHome(container) {
     frag.appendChild(congrats);
   }
 
-  // botter講座カード: cs15講座かつ今日のレッスンがbotter以外のとき、botter講座の次の回へ入れる
+  // 講座カード（botter / AI基礎）: cs15講座かつ今日のレッスンが別カテゴリのとき、その講座の次の回へ入れる
   if (activeCourseId === 'cs15') {
-    const botterNext = curriculum.days.find((d) => d.category === 'botter' && !progress.completed[String(d.day)]);
-    const botterTotal = curriculum.days.filter((d) => d.category === 'botter').length;
-    if (botterNext && nextLesson && nextLesson.category !== 'botter') {
-      const botterDone = botterTotal - curriculum.days.filter((d) => d.category === 'botter' && !progress.completed[String(d.day)]).length;
-      frag.appendChild(
-        el(
-          'section',
-          { className: 'card' },
-          el('p', { className: 'section-eyebrow', text: 'botter講座（トレードbot）' }),
+    const courseCards = [
+      { cat: 'botter', eyebrow: 'botter講座（トレードbot）', button: 'botter講座を進める' },
+      { cat: 'ai', eyebrow: 'AI基礎講座（基礎から応用まで）', button: 'AI基礎講座を進める' },
+    ];
+    for (const cc of courseCards) {
+      const courseDays = curriculum.days.filter((d) => d.category === cc.cat);
+      const courseNext = courseDays.find((d) => !progress.completed[String(d.day)]);
+      if (courseNext && nextLesson && nextLesson.category !== cc.cat) {
+        const courseDone = courseDays.filter((d) => progress.completed[String(d.day)]).length;
+        frag.appendChild(
           el(
-            'div',
-            { className: 'meta-row' },
-            el('span', { className: 'day-chip', text: `Day ${botterNext.day}` }),
-            createCategoryBadge(botterNext.category),
-            el('span', { className: 'minutes-chip', text: `${botterDone} / ${botterTotal} 完了` })
-          ),
-          el('h2', { className: 'card-title', text: botterNext.title }),
-          el('p', { className: 'hero-goal', text: botterNext.goal }),
-          el('a', { href: `#/day/${botterNext.day}`, className: 'btn btn-primary btn-block', text: 'botter講座を進める' })
-        )
-      );
+            'section',
+            { className: 'card' },
+            el('p', { className: 'section-eyebrow', text: cc.eyebrow }),
+            el(
+              'div',
+              { className: 'meta-row' },
+              el('span', { className: 'day-chip', text: `Day ${courseNext.day}` }),
+              createCategoryBadge(courseNext.category),
+              el('span', { className: 'minutes-chip', text: `${courseDone} / ${courseDays.length} 完了` })
+            ),
+            el('h2', { className: 'card-title', text: courseNext.title }),
+            el('p', { className: 'hero-goal', text: courseNext.goal }),
+            el('a', { href: `#/day/${courseNext.day}`, className: 'btn btn-primary btn-block', text: cc.button })
+          )
+        );
+      }
     }
   }
 
