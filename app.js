@@ -17,6 +17,11 @@ export const COURSES = {
     storageKey: 'art15.progress.v1',
     label: '絵の理論（色彩・構図・解剖学）',
   },
+  ai15: {
+    dataUrl: './data/ai-curriculum.json',
+    storageKey: 'ai15.progress.v1',
+    label: 'AI基礎（基礎から応用まで）',
+  },
 };
 
 const KNOWN_CATEGORIES = [
@@ -25,6 +30,7 @@ const KNOWN_CATEGORIES = [
   'botter',
   'botternow',
   'fx',
+  'ai',
   'drawing',
   'anatomy',
   'color',
