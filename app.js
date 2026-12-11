@@ -22,6 +22,11 @@ export const COURSES = {
     storageKey: 'ai15.progress.v1',
     label: 'AI基礎（基礎から応用まで）',
   },
+  cg15: {
+    dataUrl: './data/cg-curriculum.json',
+    storageKey: 'cg15.progress.v1',
+    label: '3D制作（基礎から応用・今の傾向まで）',
+  },
 };
 
 const KNOWN_CATEGORIES = [
@@ -31,6 +36,7 @@ const KNOWN_CATEGORIES = [
   'botternow',
   'fx',
   'ai',
+  'cg',
   'drawing',
   'anatomy',
   'color',
