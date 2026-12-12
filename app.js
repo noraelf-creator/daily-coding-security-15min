@@ -27,6 +27,11 @@ export const COURSES = {
     storageKey: 'cg15.progress.v1',
     label: '3D制作（基礎から応用・今の傾向まで）',
   },
+  vc15: {
+    dataUrl: './data/vc-curriculum.json',
+    storageKey: 'vc15.progress.v1',
+    label: 'AIとつくるソフトウェア（バイブコーディングとSEの仕事）',
+  },
 };
 
 const KNOWN_CATEGORIES = [
@@ -37,6 +42,7 @@ const KNOWN_CATEGORIES = [
   'fx',
   'ai',
   'cg',
+  'vc',
   'drawing',
   'anatomy',
   'color',
