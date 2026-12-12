@@ -26,6 +26,8 @@
   --ai-text: #5b21b6;
   --cg-bg: #e0f2fe;
   --cg-text: #075985;
+  --vc-bg: #ecfccb;
+  --vc-text: #3f6212;
 
   --drawing-bg: #e0e7ff;
   --drawing-text: #3730a3;
@@ -104,6 +106,8 @@
     --ai-text: #ddd6fe;
     --cg-bg: #0c4a6e;
     --cg-text: #bae6fd;
+    --vc-bg: #365314;
+    --vc-text: #d9f99d;
 
     --drawing-bg: #312e81;
     --drawing-text: #e0e7ff;
@@ -449,6 +453,11 @@ a {
   color: var(--cg-text);
 }
 
+.badge-vc {
+  background-color: var(--vc-bg);
+  color: var(--vc-text);
+}
+
 .badge-drawing {
   background-color: var(--drawing-bg);
   color: var(--drawing-text);
@@ -740,6 +749,10 @@ a {
 
 .cat-dot-cg {
   background-color: #0284c7;
+}
+
+.cat-dot-vc {
+  background-color: #65a30d;
 }
 
 .cat-dot-drawing {
