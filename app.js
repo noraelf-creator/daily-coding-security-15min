@@ -37,6 +37,11 @@ export const COURSES = {
     storageKey: 'tradeoffs15.progress.v1',
     label: '商売を見抜く（いくら残る・なぜ買う・数字の読み方）',
   },
+  econ15: {
+    dataUrl: './data/econ-curriculum.json',
+    storageKey: 'econ15.progress.v1',
+    label: 'お金の流れを読む（物価・金利・為替・景気）',
+  },
 };
 
 const KNOWN_CATEGORIES = [
@@ -49,6 +54,7 @@ const KNOWN_CATEGORIES = [
   'cg',
   'vc',
   'tradeoffs',
+  'econ',
   'drawing',
   'anatomy',
   'color',

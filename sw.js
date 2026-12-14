@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cs15-v10';
+const CACHE_NAME = 'cs15-v11';
 
 const CORE_ASSETS = [
   './',
@@ -13,6 +13,7 @@ const CORE_ASSETS = [
   './data/cg-curriculum.json',
   './data/vc-curriculum.json',
   './data/tradeoffs-curriculum.json',
+  './data/econ-curriculum.json',
   './icons/icon.svg',
 ];
 

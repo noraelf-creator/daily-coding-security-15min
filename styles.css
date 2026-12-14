@@ -30,6 +30,8 @@
   --vc-text: #3f6212;
   --tradeoffs-bg: #ffe4e6;
   --tradeoffs-text: #9f1239;
+  --econ-bg: #cffafe;
+  --econ-text: #155e75;
 
   --drawing-bg: #e0e7ff;
   --drawing-text: #3730a3;
@@ -112,6 +114,8 @@
     --vc-text: #d9f99d;
     --tradeoffs-bg: #881337;
     --tradeoffs-text: #fecdd3;
+    --econ-bg: #164e63;
+    --econ-text: #a5f3fc;
 
     --drawing-bg: #312e81;
     --drawing-text: #e0e7ff;
@@ -467,6 +471,11 @@ a {
   color: var(--tradeoffs-text);
 }
 
+.badge-econ {
+  background-color: var(--econ-bg);
+  color: var(--econ-text);
+}
+
 .badge-drawing {
   background-color: var(--drawing-bg);
   color: var(--drawing-text);
@@ -766,6 +775,10 @@ a {
 
 .cat-dot-tradeoffs {
   background-color: #e11d48;
+}
+
+.cat-dot-econ {
+  background-color: #0891b2;
 }
 
 .cat-dot-drawing {
