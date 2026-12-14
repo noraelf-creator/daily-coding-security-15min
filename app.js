@@ -32,6 +32,11 @@ export const COURSES = {
     storageKey: 'vc15.progress.v1',
     label: 'AIとつくるソフトウェア（バイブコーディングとSEの仕事）',
   },
+  tradeoffs15: {
+    dataUrl: './data/tradeoffs-curriculum.json',
+    storageKey: 'tradeoffs15.progress.v1',
+    label: '商売を見抜く（いくら残る・なぜ買う・数字の読み方）',
+  },
 };
 
 const KNOWN_CATEGORIES = [
@@ -43,6 +48,7 @@ const KNOWN_CATEGORIES = [
   'ai',
   'cg',
   'vc',
+  'tradeoffs',
   'drawing',
   'anatomy',
   'color',
