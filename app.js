@@ -47,6 +47,11 @@ export const COURSES = {
     storageKey: 'foresight15.progress.v1',
     label: '市場の未来を読む（大きさ・構造・予測の答え合わせ）',
   },
+  aibiz15: {
+    dataUrl: './data/aibiz-curriculum.json',
+    storageKey: 'aibiz15.progress.v1',
+    label: 'AI時代の一人商売（変わる仕事・売れる仕組み・守るルール）',
+  },
 };
 
 const KNOWN_CATEGORIES = [
@@ -61,6 +66,7 @@ const KNOWN_CATEGORIES = [
   'tradeoffs',
   'econ',
   'foresight',
+  'aibiz',
   'drawing',
   'anatomy',
   'color',

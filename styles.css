@@ -34,6 +34,8 @@
   --econ-text: #155e75;
   --foresight-bg: #fae8ff;
   --foresight-text: #86198f;
+  --aibiz-bg: #d1fae5;
+  --aibiz-text: #065f46;
 
   --drawing-bg: #e0e7ff;
   --drawing-text: #3730a3;
@@ -120,6 +122,8 @@
     --econ-text: #a5f3fc;
     --foresight-bg: #701a75;
     --foresight-text: #f5d0fe;
+    --aibiz-bg: #064e3b;
+    --aibiz-text: #a7f3d0;
 
     --drawing-bg: #312e81;
     --drawing-text: #e0e7ff;
@@ -485,6 +489,11 @@ a {
   color: var(--foresight-text);
 }
 
+.badge-aibiz {
+  background-color: var(--aibiz-bg);
+  color: var(--aibiz-text);
+}
+
 .badge-drawing {
   background-color: var(--drawing-bg);
   color: var(--drawing-text);
@@ -792,6 +801,10 @@ a {
 
 .cat-dot-foresight {
   background-color: #c026d3;
+}
+
+.cat-dot-aibiz {
+  background-color: #059669;
 }
 
 .cat-dot-drawing {
