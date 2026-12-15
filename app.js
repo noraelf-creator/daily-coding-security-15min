@@ -42,6 +42,11 @@ export const COURSES = {
     storageKey: 'econ15.progress.v1',
     label: 'お金の流れを読む（物価・金利・為替・景気）',
   },
+  foresight15: {
+    dataUrl: './data/foresight-curriculum.json',
+    storageKey: 'foresight15.progress.v1',
+    label: '市場の未来を読む（大きさ・構造・予測の答え合わせ）',
+  },
 };
 
 const KNOWN_CATEGORIES = [
@@ -55,6 +60,7 @@ const KNOWN_CATEGORIES = [
   'vc',
   'tradeoffs',
   'econ',
+  'foresight',
   'drawing',
   'anatomy',
   'color',
