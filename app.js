@@ -52,6 +52,11 @@ export const COURSES = {
     storageKey: 'aibiz15.progress.v1',
     label: 'AI時代の一人商売（変わる仕事・売れる仕組み・守るルール）',
   },
+  quants15: {
+    dataUrl: './data/quants-curriculum.json',
+    storageKey: 'quants15.progress.v1',
+    label: 'クオンツ入門15分：データと数理で市場を読む',
+  },
 };
 
 const KNOWN_CATEGORIES = [
@@ -67,6 +72,7 @@ const KNOWN_CATEGORIES = [
   'econ',
   'foresight',
   'aibiz',
+  'quants',
   'drawing',
   'anatomy',
   'color',
