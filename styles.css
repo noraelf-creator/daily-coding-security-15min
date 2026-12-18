@@ -36,6 +36,8 @@
   --foresight-text: #86198f;
   --aibiz-bg: #d1fae5;
   --aibiz-text: #065f46;
+  --quants-bg: #e0e7ff;
+  --quants-text: #3730a3;
 
   --drawing-bg: #e0e7ff;
   --drawing-text: #3730a3;
@@ -124,6 +126,8 @@
     --foresight-text: #f5d0fe;
     --aibiz-bg: #064e3b;
     --aibiz-text: #a7f3d0;
+    --quants-bg: #312e81;
+    --quants-text: #c7d2fe;
 
     --drawing-bg: #312e81;
     --drawing-text: #e0e7ff;
@@ -494,6 +498,11 @@ a {
   color: var(--aibiz-text);
 }
 
+.badge-quants {
+  background-color: var(--quants-bg);
+  color: var(--quants-text);
+}
+
 .badge-drawing {
   background-color: var(--drawing-bg);
   color: var(--drawing-text);
@@ -805,6 +814,10 @@ a {
 
 .cat-dot-aibiz {
   background-color: #059669;
+}
+
+.cat-dot-quants {
+  background-color: #4f46e5;
 }
 
 .cat-dot-drawing {
