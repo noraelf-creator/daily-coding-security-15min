@@ -38,6 +38,8 @@
   --aibiz-text: #065f46;
   --quants-bg: #e0e7ff;
   --quants-text: #3730a3;
+  --securities-bg: #fef9c3;
+  --securities-text: #854d0e;
 
   --drawing-bg: #e0e7ff;
   --drawing-text: #3730a3;
@@ -128,6 +130,8 @@
     --aibiz-text: #a7f3d0;
     --quants-bg: #312e81;
     --quants-text: #c7d2fe;
+    --securities-bg: #713f12;
+    --securities-text: #fef08a;
 
     --drawing-bg: #312e81;
     --drawing-text: #e0e7ff;
@@ -503,6 +507,11 @@ a {
   color: var(--quants-text);
 }
 
+.badge-securities {
+  background-color: var(--securities-bg);
+  color: var(--securities-text);
+}
+
 .badge-drawing {
   background-color: var(--drawing-bg);
   color: var(--drawing-text);
@@ -818,6 +827,10 @@ a {
 
 .cat-dot-quants {
   background-color: #4f46e5;
+}
+
+.cat-dot-securities {
+  background-color: #ca8a04;
 }
 
 .cat-dot-drawing {

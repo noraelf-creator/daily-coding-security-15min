@@ -57,6 +57,11 @@ export const COURSES = {
     storageKey: 'quants15.progress.v1',
     label: 'クオンツ入門15分：データと数理で市場を読む',
   },
+  securities15: {
+    dataUrl: './data/securities-curriculum.json',
+    storageKey: 'securities15.progress.v1',
+    label: '証券入門15分：株・債券・投資信託・NISAと口座を一から知る',
+  },
 };
 
 const KNOWN_CATEGORIES = [
@@ -73,6 +78,7 @@ const KNOWN_CATEGORIES = [
   'foresight',
   'aibiz',
   'quants',
+  'securities',
   'drawing',
   'anatomy',
   'color',
