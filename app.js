@@ -62,6 +62,11 @@ export const COURSES = {
     storageKey: 'securities15.progress.v1',
     label: '証券入門15分：株・債券・投資信託・NISAと口座を一から知る',
   },
+  crypto15: {
+    dataUrl: './data/crypto-curriculum.json',
+    storageKey: 'crypto15.progress.v1',
+    label: 'クリプト・DeFi構造入門15分：チェーン・署名・DEXと国内規制',
+  },
 };
 
 const KNOWN_CATEGORIES = [
@@ -79,6 +84,7 @@ const KNOWN_CATEGORIES = [
   'aibiz',
   'quants',
   'securities',
+  'crypto',
   'drawing',
   'anatomy',
   'color',
