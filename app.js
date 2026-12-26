@@ -67,6 +67,11 @@ export const COURSES = {
     storageKey: 'crypto15.progress.v1',
     label: 'クリプト・DeFi構造入門15分：チェーン・署名・DEXと国内規制',
   },
+  cedges15: {
+    dataUrl: './data/cedges-curriculum.json',
+    storageKey: 'cedges15.progress.v1',
+    label: 'クリプト取引所とエッジ事典15分：市場構造・発見6ルートと45選の検証教訓',
+  },
 };
 
 const KNOWN_CATEGORIES = [
@@ -85,6 +90,7 @@ const KNOWN_CATEGORIES = [
   'quants',
   'securities',
   'crypto',
+  'cedges',
   'drawing',
   'anatomy',
   'color',

@@ -42,6 +42,8 @@
   --securities-text: #854d0e;
   --crypto-bg: #fce7f3;
   --crypto-text: #9d174d;
+  --cedges-bg: #ccfbf1;
+  --cedges-text: #115e59;
 
   --drawing-bg: #e0e7ff;
   --drawing-text: #3730a3;
@@ -136,6 +138,8 @@
     --securities-text: #fef08a;
     --crypto-bg: #831843;
     --crypto-text: #fbcfe8;
+    --cedges-bg: #134e4a;
+    --cedges-text: #99f6e4;
 
     --drawing-bg: #312e81;
     --drawing-text: #e0e7ff;
@@ -521,6 +525,11 @@ a {
   color: var(--crypto-text);
 }
 
+.badge-cedges {
+  background-color: var(--cedges-bg);
+  color: var(--cedges-text);
+}
+
 .badge-drawing {
   background-color: var(--drawing-bg);
   color: var(--drawing-text);
@@ -844,6 +853,10 @@ a {
 
 .cat-dot-crypto {
   background-color: #db2777;
+}
+
+.cat-dot-cedges {
+  background-color: #0d9488;
 }
 
 .cat-dot-drawing {
