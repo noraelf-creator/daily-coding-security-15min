@@ -72,6 +72,11 @@ export const COURSES = {
     storageKey: 'cedges15.progress.v1',
     label: 'クリプト取引所とエッジ事典15分：市場構造・発見6ルートと45選の検証教訓',
   },
+  arb15: {
+    dataUrl: './data/arb-curriculum.json',
+    storageKey: 'arb15.progress.v1',
+    label: 'アービトラージ入門15分：一物一価・裁定の限界と市場横断の構造',
+  },
 };
 
 const KNOWN_CATEGORIES = [
@@ -91,6 +96,7 @@ const KNOWN_CATEGORIES = [
   'securities',
   'crypto',
   'cedges',
+  'arb',
   'drawing',
   'anatomy',
   'color',
