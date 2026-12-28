@@ -77,6 +77,11 @@ export const COURSES = {
     storageKey: 'arb15.progress.v1',
     label: 'アービトラージ入門15分：一物一価・裁定の限界と市場横断の構造',
   },
+  deriv15: {
+    dataUrl: './data/deriv-curriculum.json',
+    storageKey: 'deriv15.progress.v1',
+    label: 'オプション・デリバティブ入門15分：金利・先物・オプション数理と仕組債の構造',
+  },
 };
 
 const KNOWN_CATEGORIES = [
@@ -97,6 +102,7 @@ const KNOWN_CATEGORIES = [
   'crypto',
   'cedges',
   'arb',
+  'deriv',
   'drawing',
   'anatomy',
   'color',
